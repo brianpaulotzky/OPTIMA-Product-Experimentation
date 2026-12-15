@@ -17,7 +17,10 @@ jobs:
           python-version: '3.11'
       - run: pip install -r requirements.txt
       - name: Download corrected public research dataset
-        run: curl --fail --location --retry 3 --max-time 900 https://go.criteo.net/criteo-research-uplift-v2.1.csv.gz -o /tmp/criteo.csv.gz
+        run: |
+          curl --fail --location --retry 3 --retry-all-errors --connect-timeout 30 --max-time 900 https://huggingface.co/datasets/criteo/criteo-uplift/resolve/main/criteo-research-uplift-v2.1.csv.gz -o /tmp/criteo.csv.gz
+          echo '2716e1bf0fd157a93b5bf86924d9088419dfbac2022c6cd90030220634f616dc  /tmp/criteo.csv.gz' | sha256sum -c -
+          gzip -t /tmp/criteo.csv.gz
       - name: Uniform sample and benchmark
         run: |
           python - <<'PY'
