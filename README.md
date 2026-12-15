@@ -30,3 +30,6 @@ Run `python -m pytest -q` and `python validation.py`. The benchmark simulates 10
 
 ## V1.2 uplift modeling
 A two-model random forest T-learner estimates conditional average treatment effects from pre-treatment features. A held-out randomized sample evaluates targeting with inverse propensity weighting using known assignment probability. The demo compares targeted treatment, treat-all and treat-none policies. This is not an honest causal forest or identification of individual counterfactual outcomes. Policy uncertainty, cost-aware targeting, real-data validation and production deployment remain future work.
+
+## V2.0 alpha API
+Run `uvicorn api:app --reload` locally and visit http://localhost:8000/docs for interactive OpenAPI documentation. Endpoints: GET /health, POST /experiments/plan, POST /experiments/analyze. Docker: `docker build -t optima .` then `docker run --rm -p 127.0.0.1:8000:8000 optima`. The API is stateless and unauthenticated; do not expose it publicly or upload sensitive data. Persistence, authentication, rate limiting, frontend integration and deployment are not implemented.
