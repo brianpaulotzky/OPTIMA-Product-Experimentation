@@ -33,3 +33,9 @@ A two-model random forest T-learner estimates conditional average treatment effe
 
 ## V2.0 alpha API
 Run `uvicorn api:app --reload` locally and visit http://localhost:8000/docs for interactive OpenAPI documentation. Endpoints: GET /health, POST /experiments/plan, POST /experiments/analyze. Docker: `docker build -t optima .` then `docker run --rm -p 127.0.0.1:8000:8000 optima`. The API is stateless and unauthenticated; do not expose it publicly or upload sensitive data. Persistence, authentication, rate limiting, frontend integration and deployment are not implemented.
+
+## Verified statistical calibration
+[CI run 19](https://github.com/brianpaulotzky/OPTIMA-Product-Experimentation/actions/runs/49625235740): 14 tests passed in 3.53 seconds; 10,000 null experiments FPR 5.05%; 10,000 alternative experiments power 79.62%; 10,000 sequential null experiments FPR 3.01%; 200 CUPED simulations mean estimated variance reduction 79.8724%. Synthetic results only.
+
+## External uplift benchmark
+Obtain the Criteo uplift dataset from its publisher (https://ailab.criteo.com/criteo-uplift-prediction-dataset/). Run `python benchmark_criteo.py PATH_TO_CSV --propensity DOCUMENTED_PROBABILITY` replacing the placeholder with the documented assignment probability applicable to the exact dataset and sampling design. Do not substitute exposure for assignment. Default sample cap is 200,000 rows. Compare logistic and random forest T-learners on a shared held-out sample using IPW gain AUUC, area above random (Qini convention), decile calibration MAE, policy value and incremental conversions. Constant propensity must be justified for the released dataset; otherwise adapt the estimator before interpreting results. No external benchmark has been executed yet. Metrics are point estimates without uncertainty intervals.
