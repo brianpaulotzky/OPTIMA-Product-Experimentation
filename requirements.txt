@@ -7,3 +7,8 @@ pytest
 statsmodels
 
 scikit-learn
+
+fastapi>=0.115
+pydantic>=2
+uvicorn
+httpx
