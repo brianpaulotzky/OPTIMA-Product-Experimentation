@@ -1,0 +1,25 @@
+import streamlit as st
+import pandas as pd
+from engine import simulate, analyze, sample_size
+st.set_page_config(page_title='OPTIMA',layout='wide')
+st.title('OPTIMA | Product Experimentation')
+st.caption('V1.0 · Fixed-horizon randomized experiments')
+n=st.sidebar.number_input('Synthetic users',1000,1000000,100000,1000)
+p=st.sidebar.slider('Baseline conversion',.01,.80,.124,.001)
+q=st.sidebar.slider('Treatment conversion',.01,.95,.141,.001)
+file=st.file_uploader('Optional CSV: user_id, arm, converted',type='csv')
+try:
+    df=pd.read_csv(file) if file else simulate(n,p,q)
+    r=analyze(df)
+    st.caption('Uploaded data' if file else 'Synthetic demonstration — not real business results')
+    a,b,c=st.columns(3);a.metric('Control',f"{r['control_rate']:.2%}");b.metric('Treatment',f"{r['treatment_rate']:.2%}");c.metric('Absolute lift',f"{r['absolute_lift']*100:.2f} pp")
+    st.bar_chart(pd.Series({'Control':r['control_rate'],'Treatment':r['treatment_rate']}))
+    st.subheader(r['decision']);st.json(r)
+    value=st.number_input('Assumed revenue per conversion ($)',min_value=0.,value=50.)
+    traffic=st.number_input('Future eligible users',min_value=0,value=100000)
+    st.write('Illustrative incremental revenue:',f"${r['absolute_lift']*value*traffic:,.2f}")
+    st.download_button('Export results',pd.DataFrame([r]).to_csv(index=False),'results.csv')
+except (ValueError,KeyError) as e: st.error(str(e))
+st.subheader('Power planner');lift=st.slider('Minimum relative lift',.01,.30,.10)
+st.write('Required users per arm:',sample_size(p,lift) if p*(1+lift)<1 else 'Invalid target')
+st.caption('Do not repeatedly peek at fixed-horizon tests. Validate guardrails, assignment and exposure before rollout.')
