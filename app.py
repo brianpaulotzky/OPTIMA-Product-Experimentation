@@ -43,3 +43,16 @@ look=st.number_input("Current look",1,looks,1)
 pv=st.number_input("Current valid p-value",0.,1.,.05,format="%.6f")
 st.json(sequential_decision(pv,look,looks))
 st.caption("Set the number of looks before collecting data. Guardrail margin of 0.01 is illustrative and must be defined for the actual metric.")
+
+st.header("V1.2 | Causal uplift demo")
+st.caption("Synthetic randomized experiment with heterogeneous effects; not actual customer data.")
+if st.button("Train uplift models"):
+    import numpy as np
+    from uplift import evaluate_uplift
+    rng=np.random.default_rng(42)
+    x=rng.normal(size=(12000,2));t=rng.integers(0,2,len(x))
+    y=rng.binomial(1,.3+t*np.where(x[:,0]>0,.25,-.2))
+    result=evaluate_uplift(x,t,y)
+    st.bar_chart(pd.Series({"Targeted":result["policy_value"],"Treat all":result["treat_all_value"],"Treat none":result["treat_none_value"]}))
+    st.line_chart(pd.DataFrame(result["uplift_curve"]).set_index("fraction")["incremental_per_eligible"])
+    st.json(result)
