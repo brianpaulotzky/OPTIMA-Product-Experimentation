@@ -5,3 +5,5 @@ streamlit
 pytest
 
 statsmodels
+
+scikit-learn
