@@ -18,3 +18,12 @@ Two-sided pooled proportion z-test, approximate unpooled Wald confidence interva
 - V1.2: causal forests and uplift modeling
 - V2.0: API and advanced dashboard
 - V3.0: production deployment
+
+## V1.1 advanced methods
+- Beta(1,1) Bayesian conversion posterior with seeded Monte Carlo draws.
+- CUPED-style regression adjustment with HC3 uncertainty using pre-treatment covariates.
+- Bonferroni sequential testing for a prespecified number of cumulative looks.
+- One-sided Welch guardrail bound for adverse continuous metrics; the demo margin is illustrative.
+
+## Validation
+Run `python -m pytest -q` and `python validation.py`. The benchmark simulates 10,000 null and 10,000 alternative experiments, 10,000 sequential null experiments and 200 CUPED experiments. Synthetic calibration is not external validation. No real-world dataset or production rollout is claimed.
