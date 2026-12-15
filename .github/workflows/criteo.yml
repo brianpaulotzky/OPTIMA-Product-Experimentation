@@ -1,0 +1,48 @@
+name: Criteo research benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/criteo.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Download corrected public research dataset
+        run: curl --fail --location --retry 3 --max-time 900 https://go.criteo.net/criteo-research-uplift-v2.1.csv.gz -o /tmp/criteo.csv.gz
+      - name: Uniform sample and benchmark
+        run: |
+          python - <<'PY'
+          import pandas as pd, numpy as np, json, time
+          from benchmark_criteo import benchmark
+          rng=np.random.default_rng(42)
+          cols=[f'f{i}' for i in range(12)]+['treatment','conversion']
+          sample=pd.DataFrame()
+          total=0
+          for chunk in pd.read_csv('/tmp/criteo.csv.gz',usecols=cols,chunksize=200000):
+              total+=len(chunk)
+              chunk['_key']=rng.random(len(chunk))
+              sample=pd.concat([sample,chunk],ignore_index=True).nsmallest(500000,'_key')
+          assert total==13979592, f'Unexpected release row count: {total}'
+          sample.drop(columns='_key').to_csv('/tmp/sample.csv',index=False)
+          start=time.monotonic()
+          result=benchmark('/tmp/sample.csv',.85,500000)
+          result.update(source='Criteo corrected v2.1',source_rows=total,seed=42,benchmark_seconds=time.monotonic()-start,limitations='Constant propensity 0.85 is an assumed approximation to published treatment ratio; IPW metrics are exploratory, not identified original population effects. Nonuniform source subsampling. Research use only.',citation='Diemert et al., A Large Scale Benchmark for Uplift Modeling, 2018',license='CC BY-NC-SA 4.0')
+          with open('criteo-results.json','w') as f: json.dump(result,f,indent=2,allow_nan=False)
+          print(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: criteo-research-results
+          path: criteo-results.json
+      - name: Cleanup
+        if: always()
+        run: rm -f /tmp/criteo.csv.gz /tmp/sample.csv
