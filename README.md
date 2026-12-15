@@ -27,3 +27,6 @@ Two-sided pooled proportion z-test, approximate unpooled Wald confidence interva
 
 ## Validation
 Run `python -m pytest -q` and `python validation.py`. The benchmark simulates 10,000 null and 10,000 alternative experiments, 10,000 sequential null experiments and 200 CUPED experiments. Synthetic calibration is not external validation. No real-world dataset or production rollout is claimed.
+
+## V1.2 uplift modeling
+A two-model random forest T-learner estimates conditional average treatment effects from pre-treatment features. A held-out randomized sample evaluates targeting with inverse propensity weighting using known assignment probability. The demo compares targeted treatment, treat-all and treat-none policies. This is not an honest causal forest or identification of individual counterfactual outcomes. Policy uncertainty, cost-aware targeting, real-data validation and production deployment remain future work.
