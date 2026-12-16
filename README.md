@@ -1,5 +1,8 @@
 # OPTIMA — Product Experimentation Platform
 
+**[Launch OPTIMA — Live GitHub Pages Dashboard](https://brianpaulotzky.github.io/OPTIMA-Product-Experimentation/)**
+
+
 [![Tests](https://github.com/brianpaulotzky/OPTIMA-Product-Experimentation/actions/workflows/ci.yml/badge.svg)](https://github.com/brianpaulotzky/OPTIMA-Product-Experimentation/actions/workflows/ci.yml)
 
 V1.0 is a fixed-horizon product experimentation portfolio project. Synthetic checkout conversion data by default; optional CSV with unique user_id, arm (control/treatment), converted (0/1).
