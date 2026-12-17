@@ -4,12 +4,13 @@ on:
   push:
     paths:
       - '.github/workflows/criteo.yml'
+      - 'benchmark_criteo.py'
 permissions:
   contents: read
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -38,6 +39,7 @@ jobs:
           sample.drop(columns='_key').to_csv('/tmp/sample.csv',index=False)
           start=time.monotonic()
           result=benchmark('/tmp/sample.csv',.85,500000)
+          result['replications']=[{'seed':s,**benchmark('/tmp/sample.csv',.85,500000,seed=s)} for s in [43,44,45,46]]
           result.update(source='Criteo corrected v2.1',source_rows=total,seed=42,benchmark_seconds=time.monotonic()-start,limitations='Constant propensity 0.85 is an assumed approximation to published treatment ratio; IPW metrics are exploratory, not identified original population effects. Nonuniform source subsampling. Research use only.',citation='Diemert et al., A Large Scale Benchmark for Uplift Modeling, 2018',license='CC BY-NC-SA 4.0')
           with open('criteo-results.json','w') as f: json.dump(result,f,indent=2,allow_nan=False)
           print(json.dumps(result,indent=2))
