@@ -20,7 +20,7 @@ Two-sided pooled proportion z-test, approximate unpooled Wald confidence interva
 - V1.1: Bayesian testing, CUPED, sequential testing
 - V1.2: causal forests and uplift modeling
 - V2.0: API and advanced dashboard
-- V2.1: uncertainty-aware and cost-sensitive policy evaluation (implemented; benchmark verification pending)
+- V2.1: uncertainty-aware and cost-sensitive policy evaluation (five-split research benchmark completed)
 - V3.0: production deployment
 
 ## V1.1 advanced methods
@@ -68,12 +68,16 @@ The Criteo benchmark illustrates a trade-off between maximizing estimated conver
 
 The reported results are exploratory IPW point estimates from a public advertising research dataset, not measured production effects. The published 85% marginal treatment ratio does not establish constant conditional assignment propensity, particularly given nonuniform source subsampling. Rare conversion outcomes, sampling variation, model fitting variability and domain transfer limit interpretation. No statistically significant superiority, causal individual-level effects, or realized ROI is claimed. Synthetic statistical calibration is separate from external benchmark validation.
 
-### V2.1 — next validation step
+### V2.1 — five-split validation
 
-The enhanced benchmark code and GitHub Actions workflow implement 2,000 paired held-out bootstrap replications, 95% percentile intervals for incremental conversions versus treat-none and differences versus treat-all, propensity stress tests (80%, 82.5%, 85%, 87.5%, 90%), seven illustrative treatment-cost scenarios, and five model seeds (42–46).
+The [V2.1 GitHub Actions run](https://github.com/brianpaulotzky/OPTIMA-Product-Experimentation/actions/runs/50121403032) evaluated five train/test splits of the same 500,000-row Criteo research sample (150,000 held out per split). It used 2,000 paired bootstrap replicates per split, five assumed propensities (80% to 90%), and eight illustrative treatment-cost scenarios. The table above shows the earlier single-split benchmark; the results below are from V2.1.
 
-Bootstrap intervals are conditional on fitted policies and the assumed propensity. The five seeds reuse the same sampled dataset with different train/test splits; they are not independent external replications. Propensity stress tests do not establish the true assignment mechanism.
+- **Treatment volume held up.** At the assumed 85% treatment propensity, random forest targeting selected **22.25% to 24.63%** of eligible users and estimated **1.276 to 1.472 additional conversions per 1,000 eligible** versus treating none.
+- **Treat-all remained a stronger conversion benchmark.** On seed 42, the forest estimated **+1.2758 conversions per 1,000** versus treat-none (conditional 95% interval: **+0.7163 to +1.8197**). Versus treat-all, the difference was **−0.2144** (**−0.4680 to +0.0444**). Four of five intervals versus treat-all included zero; the fifth favored treat-all. This does not establish equivalence or noninferiority.
+- **Economics depended on the split.** At an illustrative $100 per incremental conversion and $0.05 per assigned treatment, the forest had the highest estimated net value in three splits and logistic targeting in two. These are scenario estimates, not measured ROI.
 
-**Verification pending:** Review the new workflow results and intervals, assess stability across seeds, and establish the applicable assignment mechanism before making stronger causal or economic claims. The table above remains the previously completed benchmark, not a V2.1 result.
+The intervals are conditional on fitted policies and the assumed assignment propensity; they do not include model-fitting uncertainty. The five splits reuse the same research sample, so they are not independent replications. Varying the assumed propensity does not validate the true assignment mechanism.
+
+**Next validation step:** Evaluate a frozen targeting policy against treat-all and treat-none in a fresh randomized experiment with logged assignment probabilities. Predeclare the acceptable conversion loss, treatment costs, and decision rule before judging whether lower treatment volume is worth the trade-off.
 
 [Monitor validation runs](https://github.com/brianpaulotzky/OPTIMA-Product-Experimentation/actions/workflows/criteo.yml)
