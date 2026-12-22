@@ -32,6 +32,9 @@ jobs:
               assert page.locator("#liveMetrics output").count() >= 4
               assert page.locator("#liveMetrics output").evaluate_all("(es)=>new Set(es.map(e=>getComputedStyle(e).color)).size")==4
               assert page.locator("h1").evaluate("(e)=>getComputedStyle(e).color")=="rgb(56, 189, 248)"
+              for selector,color in [("#sn","rgb(167, 139, 250)"),("#sa","rgb(251, 191, 36)"),("#sb","rgb(251, 113, 133)")]:
+                  assert page.locator(selector).evaluate("(e)=>getComputedStyle(e).backgroundColor")==color
+              assert page.locator("#sr").evaluate("(e)=>getComputedStyle(e).borderTopColor")=="rgb(52, 211, 153)"
               b.close()
           PY
       - uses: actions/configure-pages@v5
