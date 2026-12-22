@@ -1,0 +1,43 @@
+name: Deploy OPTIMA dashboard
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [docs/**, .github/workflows/pages.yml]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --directory docs &
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              b=p.chromium.launch()
+              page=b.new_page(viewport={"width":390,"height":844})
+              page.goto("http://localhost:8765",wait_until="networkidle")
+              assert page.locator("#liveMetrics output").count() >= 4
+              assert page.locator("#liveMetrics output").evaluate_all("(es)=>new Set(es.map(e=>getComputedStyle(e).color)).size")==4
+              assert page.locator("h1").evaluate("(e)=>getComputedStyle(e).color")=="rgb(56, 189, 248)"
+              b.close()
+          PY
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - run: sleep 20
+      - uses: actions/deploy-pages@v4
+        id: deployment
