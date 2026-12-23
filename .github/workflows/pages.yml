@@ -19,6 +19,25 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Sample original Criteo research data
+        run: |
+          curl --fail --location --retry 3 --max-time 900 https://huggingface.co/datasets/criteo/criteo-uplift/resolve/main/criteo-research-uplift-v2.1.csv.gz -o /tmp/criteo.csv.gz
+          echo '2716e1bf0fd157a93b5bf86924d9088419dfbac2022c6cd90030220634f616dc  /tmp/criteo.csv.gz' | sha256sum -c -
+          python - <<'PY'
+          import csv,gzip,random,json
+          rng=random.Random(42)
+          sample=[]
+          with gzip.open('/tmp/criteo.csv.gz','rt') as f:
+              for i,r in enumerate(csv.DictReader(f)):
+                  v=[float(r['f0']),float(r['f1']),'Assignment '+r['treatment']+' conversion '+r['conversion']]
+                  if i<500: sample.append(v)
+                  else:
+                      j=rng.randrange(i+1)
+                      if j<500: sample[j]=v
+          assert i+1==13979592
+          json.dump(sample,open('docs/portfolio-sample.json','w'))
+          PY
+          rm /tmp/criteo.csv.gz
       - run: |
           pip install playwright
           python -m playwright install --with-deps chromium
@@ -29,6 +48,8 @@ jobs:
               b=p.chromium.launch()
               page=b.new_page(viewport={"width":390,"height":844})
               page.goto("http://localhost:8765",wait_until="networkidle")
+              page.wait_for_selector("#portfolio-points circle")
+              assert page.locator("#portfolio-points circle").count()==500
               assert page.locator("#liveMetrics output").count() >= 4
               assert page.locator("#liveMetrics output").evaluate_all("(es)=>new Set(es.map(e=>getComputedStyle(e).color)).size")==4
               assert page.locator("h1").evaluate("(e)=>getComputedStyle(e).color")=="rgb(56, 189, 248)"
